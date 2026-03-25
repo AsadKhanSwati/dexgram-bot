@@ -206,8 +206,26 @@ class MsgContent:
         return cls(type="link", text=text, extra={"preview": preview})
 
     @classmethod
+    def image_content(cls, text: str = "", image_base64: str = "") -> MsgContent:
+        return cls(type="image", text=text, extra={"image": image_base64})
+
+    @classmethod
     def file_content(cls, text: str = "") -> MsgContent:
         return cls(type="file", text=text)
+
+
+@dataclass
+class CryptoFile:
+    """Represents a local file reference for sending via SimpleX."""
+    file_path: str
+    crypto_args: dict[str, str] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"filePath": self.file_path, "cryptoArgs": self.crypto_args}
+
+    @classmethod
+    def plain(cls, path: str) -> CryptoFile:
+        return cls(file_path=path)
 
 
 @dataclass

@@ -30,6 +30,7 @@ from .types import (
     GroupMemberRole,
     MsgContent,
     ComposedMessage,
+    CryptoFile,
 )
 from .rich_messages import (
     BotMessage,
@@ -48,6 +49,7 @@ from .rich_messages import (
     form,
     receipt,
     media,
+    image_to_data_uri,
 )
 from .transport import ChatTransport, TransportError
 
@@ -66,6 +68,7 @@ __all__ = [
     "GroupMemberRole",
     "MsgContent",
     "ComposedMessage",
+    "CryptoFile",
     "ChatTransport",
     "TransportError",
     "BotMessage",
@@ -84,4 +87,5 @@ __all__ = [
     "form",
     "receipt",
     "media",
+    "image_to_data_uri",
 ]

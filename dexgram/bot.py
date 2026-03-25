@@ -249,6 +249,42 @@ class Bot:
         encoded = "__PAY_INV__" + json.dumps(invoice)
         await self.client.api_send_text(ChatType.DIRECT, contact_id, encoded)
 
+    # ── Image & File helpers ──
+
+    async def send_image(
+        self,
+        contact_id: int,
+        file_path: str,
+    ) -> None:
+        """Send a local image file to a contact. The image shows as a native chat image."""
+        await self.client.api_send_image(ChatType.DIRECT, contact_id, file_path)
+
+    async def send_file(
+        self,
+        contact_id: int,
+        file_path: str,
+    ) -> None:
+        """Send a local file to a contact."""
+        await self.client.api_send_file(ChatType.DIRECT, contact_id, file_path)
+
+    async def send_image_with_text(
+        self,
+        contact_id: int,
+        file_path: str,
+        text: str,
+    ) -> None:
+        """Send a text message followed by a local image."""
+        await self.send_text(contact_id, text)
+        await self.send_image(contact_id, file_path)
+
+    async def send_group_image(
+        self,
+        group_id: int,
+        file_path: str,
+    ) -> None:
+        """Send a local image file to a group."""
+        await self.client.api_send_image(ChatType.GROUP, group_id, file_path)
+
     # ── Group send helpers ──
 
     async def send_group_text(self, group_id: int, text: str) -> None:

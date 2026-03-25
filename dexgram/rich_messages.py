@@ -12,7 +12,10 @@ Protocol:
 
 from __future__ import annotations
 
+import base64
+import io
 import json
+import os
 from dataclasses import dataclass, field, asdict
 from enum import Enum
 from typing import Any
@@ -477,3 +480,29 @@ def media(url: str, caption: str | None = None, keyboard: list[list[dict[str, An
             rows.append(buttons)
     msg = BotMessage(type=BotMessageType.MEDIA, media_url=url, media_caption=caption, keyboard=rows)
     return msg.encode()
+
+
+def image_to_data_uri(file_path: str, max_dimension: int = 300, quality: int = 55) -> str:
+    """Convert a local image file to a base64 data URI suitable for embedding
+    in bot message fields like ``image_url``.
+
+    Uses Pillow to resize the image to *max_dimension* (longest side)
+    and compress to JPEG/PNG.  Falls back to raw base64 if Pillow is missing.
+    """
+    try:
+        from PIL import Image as PILImage
+        with PILImage.open(file_path) as img:
+            img.thumbnail((max_dimension, max_dimension))
+            buf = io.BytesIO()
+            fmt = "PNG" if file_path.lower().endswith(".png") else "JPEG"
+            img.save(buf, format=fmt, quality=quality)
+            b64 = base64.b64encode(buf.getvalue()).decode()
+            mime = "image/png" if fmt == "PNG" else "image/jpeg"
+            return f"data:{mime};base64,{b64}"
+    except ImportError:
+        pass
+    with open(file_path, "rb") as f:
+        data = f.read()
+    ext = os.path.splitext(file_path)[1].lower()
+    mime = "image/png" if ext == ".png" else "image/jpeg"
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"

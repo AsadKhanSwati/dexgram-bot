@@ -7,14 +7,18 @@ with Python-native async/await patterns.
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import logging
+import os
 from typing import Any
 
 from .transport import ChatTransport, TransportError
 from .types import (
     ChatType,
     ComposedMessage,
+    CryptoFile,
     Contact,
     GroupInfo,
     GroupMember,
@@ -309,6 +313,59 @@ class DexgramClient:
         if r.get("type") == "rcvFileAccepted":
             return r.get("chatItem", {})
         raise DexgramCommandError("Failed to receive file", r)
+
+    # ── Image & File sending ──
+
+    @staticmethod
+    def _make_image_preview(file_path: str, max_size: int = 14000) -> str:
+        """Create a base64 data-URI thumbnail from a local image file.
+        Uses Pillow if available for proper resizing; falls back to raw base64."""
+        try:
+            from PIL import Image as PILImage
+            with PILImage.open(file_path) as img:
+                img.thumbnail((120, 120))
+                buf = io.BytesIO()
+                fmt = "PNG" if file_path.lower().endswith(".png") else "JPEG"
+                img.save(buf, format=fmt, quality=60)
+                b64 = base64.b64encode(buf.getvalue()).decode()
+                mime = "image/png" if fmt == "PNG" else "image/jpeg"
+                return f"data:{mime};base64,{b64}"
+        except ImportError:
+            pass
+        with open(file_path, "rb") as f:
+            data = f.read()
+        ext = os.path.splitext(file_path)[1].lower()
+        mime = "image/png" if ext == ".png" else "image/jpeg"
+        return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+    async def api_send_image(
+        self,
+        chat_type: ChatType,
+        chat_id: int,
+        file_path: str,
+        text: str = "",
+    ) -> list[dict[str, Any]]:
+        """Send a local image file as a native chat image via /_send."""
+        preview = self._make_image_preview(file_path)
+        msg = ComposedMessage(
+            file_source=CryptoFile.plain(file_path).to_dict(),
+            msg_content=MsgContent.image_content(text=text, image_base64=preview),
+        )
+        return await self.api_send_messages(chat_type, chat_id, [msg])
+
+    async def api_send_file(
+        self,
+        chat_type: ChatType,
+        chat_id: int,
+        file_path: str,
+        text: str = "",
+    ) -> list[dict[str, Any]]:
+        """Send a local file via /_send."""
+        msg = ComposedMessage(
+            file_source=CryptoFile.plain(file_path).to_dict(),
+            msg_content=MsgContent.file_content(text=text),
+        )
+        return await self.api_send_messages(chat_type, chat_id, [msg])
 
     # ── Bot-specific helpers ──
 

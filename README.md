@@ -15,7 +15,8 @@ pip install dexgram-bot
 Or from source:
 
 ```bash
-cd packages/dexgram-bot
+git clone https://github.com/AsadKhanSwati/dexgram-bot.git
+cd dexgram-bot
 pip install -e .
 ```
 

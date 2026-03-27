@@ -14,7 +14,7 @@ Usage::
     bot.run()
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .bot import Bot
 from .client import DexgramClient, DexgramCommandError

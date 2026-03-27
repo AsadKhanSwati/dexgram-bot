@@ -188,7 +188,8 @@ PRODUCTS = {
 for _pid, _prod in PRODUCTS.items():
     _img_path = _prod.get("image_file", "")
     if _img_path and os.path.isfile(_img_path):
-        _prod["image_url"] = image_to_data_uri(_img_path)
+        _prod["image_url"] = image_to_data_uri(_img_path, max_dimension=250, quality=50)
+        _prod["thumb_url"] = image_to_data_uri(_img_path, max_dimension=60, quality=30)
 
 CATEGORIES = {
     "shoes":   {"emoji": "👟", "label": "Shoes"},
@@ -287,9 +288,13 @@ async def cb_category(contact, callback):
 
     items = [p for p in PRODUCTS.values() if p["category"] == cat_key]
 
+    catalog_items = [
+        {**p, "image_url": p.get("thumb_url", "")} for p in items
+    ]
+
     await bot.send_catalog(
         contact.id,
-        products=items,
+        products=catalog_items,
         text=f"{cat['emoji']}  {cat['label']} Collection",
     )
 
